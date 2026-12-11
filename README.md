@@ -26,10 +26,23 @@ To use the latest version on PyPI, run:
 pip install riid
 ```
 
+The default installation includes data I/O, synthesis, and visualization utilities.
+The models (`riid.models`), along with their large dependencies like TensorFlow and ONNX, are optional and can be installed with:
+
+```sh
+pip install "riid[models]"
+```
+
 Note that changes are slower to appear on PyPI, so for the latest features, run:**
 
 ```sh
 pip install git+https://github.com/sandialabs/pyriid.git@main
+```
+
+or, to include the models:
+
+```sh
+pip install "riid[models] @ git+https://github.com/sandialabs/pyriid.git@main"
 ```
 
 ### For Development

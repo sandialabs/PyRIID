@@ -992,6 +992,7 @@ class SampleSet():
             is_lpe: whether predictions are for multi-class classification or label proportion
                 estimation (LPE)
             confidence_func: metric function used to compare spectral reconstructions and
+                observed spectra; defaults to a NumPy implementation of Jensen-Shannon divergence
             confidence_func_kwargs: kwargs for confidence metric function
 
         Returns:
@@ -1032,8 +1033,7 @@ class SampleSet():
                 raise ValueError("Positive background count rate required.")
 
         if confidence_func is None:
-            from riid.losses import jensen_shannon_divergence
-            confidence_func = jensen_shannon_divergence
+            confidence_func = _jensen_shannon_divergence
 
         if is_lpe:
             recon_proportions = self.prediction_probas.values
@@ -1542,6 +1542,26 @@ def _dict_to_bulleted_list(data_dict: dict, level=0, indent=4, bullet="-") -> st
             line += f" {v}"
             lines.append(line)
     return lines
+
+
+def _jensen_shannon_divergence(p: np.ndarray, q: np.ndarray, epsilon: float = 1e-7) -> np.ndarray:
+    """Compute the row-wise Jensen-Shannon divergence between two arrays of spectra.
+
+    Mirrors `riid.losses.jensen_shannon_divergence` (which uses Keras' `KLDivergence`,
+    including its clipping to `[epsilon, 1]`) without requiring TensorFlow.
+    """
+    p = np.atleast_2d(np.asarray(p, dtype=np.float64))
+    q = np.atleast_2d(np.asarray(q, dtype=np.float64))
+    p_norm = p / p.sum(axis=-1, keepdims=True)
+    q_norm = q / q.sum(axis=-1, keepdims=True)
+    m = (p_norm + q_norm) / 2
+
+    def _kld(a, b):
+        a = np.clip(a, epsilon, 1)
+        b = np.clip(b, epsilon, 1)
+        return np.sum(a * np.log(a / b), axis=-1)
+
+    return (_kld(p_norm, m) + _kld(q_norm, m)) / 2
 
 
 def _get_utc_timestamp():

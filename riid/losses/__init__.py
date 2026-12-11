@@ -1,10 +1,17 @@
 # Copyright 2021 National Technology & Engineering Solutions of Sandia, LLC (NTESS).
 # Under the terms of Contract DE-NA0003525 with NTESS,
 # the U.S. Government retains certain rights in this software.
-"""This module contains custom loss functions."""
-import numpy as np
-import tensorflow as tf
-from keras.api import ops
+"""This module contains custom loss functions.
+
+Requires the optional `models` dependencies: `pip install "riid[models]"`.
+"""
+from riid._optional import require_models_extra
+
+require_models_extra("`riid.losses`")
+
+import numpy as np  # noqa: E402
+import tensorflow as tf  # noqa: E402
+from keras.api import ops  # noqa: E402
 
 
 def negative_log_f1(y_true: np.ndarray, y_pred: np.ndarray):

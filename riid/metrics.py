@@ -6,6 +6,7 @@ import numpy as np
 import sklearn
 
 from riid import SampleSet
+from riid._optional import require_models_extra
 
 
 def multi_f1(y_true: np.ndarray, y_pred: np.ndarray) -> float:
@@ -20,6 +21,7 @@ def multi_f1(y_true: np.ndarray, y_pred: np.ndarray) -> float:
     Returns:
         Multi F1-score value(s)
     """
+    require_models_extra("`multi_f1`")
     from keras.api import ops
 
     diff = y_true - y_pred
@@ -42,6 +44,7 @@ def single_f1(y_true: np.ndarray, y_pred: np.ndarray):
     Returns:
         F1-score value(s)
     """
+    require_models_extra("`single_f1`")
     import tensorflow as tf
     from keras.api import ops
 
